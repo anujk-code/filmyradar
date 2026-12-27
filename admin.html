@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Panel — Filmy Radar</title>
+  <link rel="stylesheet" href="style.css" />
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    .admin-wrap { max-width: 780px; margin: 30px auto; padding: 0 20px; }
+    .card { background: #18181c; border: 1px solid #2a2a32; border-radius: 10px; padding: 22px; margin-bottom: 24px; }
+    .card h2 { color: #f5c518; margin-bottom: 16px; font-size: 19px; }
+    label { display: block; font-size: 13px; color: #bbb; margin-top: 12px; margin-bottom: 5px; }
+    input, textarea, select { width: 100%; background: #111114; border: 1px solid #333; color: #fff; padding: 10px; border-radius: 6px; font-size: 14px; }
+    .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .btn { margin-top: 16px; background: #e50914; color: #fff; border: none; padding: 11px 20px; border-radius: 6px; font-weight: 700; cursor: pointer; }
+    .btn-sec { background: #333; margin-left: 8px; }
+    .status { margin-top: 10px; font-size: 13px; color: #4caf50; }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <header class="navbar">
+    <div class="nav-container">
+      <a href="index.html" class="logo">FILMY <span>RADAR</span> Admin</a>
+      <button id="logoutBtn" class="btn btn-sec hidden" style="margin:0;">Logout</button>
+    </div>
+  </header>
+
+  <main class="admin-wrap">
+    <!-- Login Box -->
+    <div id="loginCard" class="card">
+      <h2>Admin Login</h2>
+      <label>Email</label>
+      <input type="email" id="loginEmail" placeholder="premsarpatel@gmail.com" />
+      <label>Password</label>
+      <input type="password" id="loginPassword" placeholder="Enter password" />
+      <button class="btn" onclick="adminLogin()">Login</button>
+      <div id="loginStatus" class="status" style="color:#ff5252;"></div>
+    </div>
+
+    <!-- Admin Dashboard -->
+    <div id="adminPanel" class="hidden">
+      <div class="card">
+        <h2>+ Add New Movie / Web Series</h2>
+        <div class="row-2">
+          <div>
+            <label>Title *</label>
+            <input type="text" id="mTitle" placeholder="e.g. King (2026)" oninput="autoSlug()" />
+          </div>
+          <div>
+            <label>Slug (URL) *</label>
+            <input type="text" id="mSlug" placeholder="king-2026" />
+          </div>
+        </div>
+        <div class="row-2">
+          <div>
+            <label>Poster URL</label>
+            <input type="text" id="mPoster" placeholder="https://..." />
+          </div>
+          <div>
+            <label>Release Year</label>
+            <input type="number" id="mYear" value="2026" />
+          </div>
+        </div>
+        <div class="row-2">
+          <div>
+            <label>Genre</label>
+            <select id="mGenre">
+              <option>Bollywood</option>
+              <option>Action</option>
+              <option>Hindi Dubbed</option>
+              <option>Web Series</option>
+              <option>Thriller</option>
+              <option>Comedy</option>
+              <option>Horror</option>
+            </select>
+          </div>
+          <div>
+            <label>Rating (0–10)</label>
+            <input type="number" step="0.1" id="mRating" placeholder="8.5" />
+          </div>
+        </div>
+        <div class="row-2">
+          <div>
+            <label>OTT Platform</label>
+            <input type="text" id="mOtt" placeholder="Netflix / Prime Video / Hotstar" />
+          </div>
+          <div>
+            <label>Official OTT Link</label>
+            <input type="text" id="mOttLink" placeholder="https://..." />
+          </div>
+        </div>
+        <label>YouTube Trailer URL</label>
+        <input type="text" id="mTrailer" placeholder="https://youtube.com/watch?v=..." />
+        <label>Review & Storyline</label>
+        <textarea id="mReview" rows="5" placeholder="Yahan original review aur story likhein..."></textarea>
+        <div class="row-2">
+          <div>
+            <label>Affiliate Label (optional)</label>
+            <input type="text" id="mAffLabel" placeholder="Buy Fire TV Stick on Amazon" />
+          </div>
+          <div>
+            <label>Affiliate URL (optional)</label>
+            <input type="text" id="mAffUrl" placeholder="https://amzn.to/..." />
+          </div>
+        </div>
+        <label><input type="checkbox" id="mFeatured" style="width:auto;" /> Mark as Featured</label>
+        <button class="btn" onclick="saveMovie()">Publish Movie</button>
+        <div id="movieStatus" class="status"></div>
+      </div>
+
+      <div class="card">
+        <h2>+ Add Deal / Gear (Flipkart & Amazon)</h2>
+        <div class="row-2">
+          <div>
+            <label>Product Title *</label>
+            <input type="text" id="dTitle" placeholder="Amazon Fire TV Stick 4K" />
+          </div>
+          <div>
+            <label>Price</label>
+            <input type="text" id="dPrice" placeholder="₹3,999" />
+          </div>
+        </div>
+        <div class="row-2">
+          <div>
+            <label>Platform</label>
+            <select id="dPlatform">
+              <option>Amazon</option>
+              <option>Flipkart</option>
+            </select>
+          </div>
+          <div>
+            <label>Image URL</label>
+            <input type="text" id="dImage" placeholder="https://..." />
+          </div>
+        </div>
+        <label>Affiliate URL *</label>
+        <input type="text" id="dUrl" placeholder="https://..." />
+        <button class="btn" onclick="saveDeal()">Publish Deal</button>
+        <div id="dealStatus" class="status"></div>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    const SUPABASE_URL = 'https://nzpgfcdaxjztggkjozzn.supabase.co';
+    const SUPABASE_ANON_KEY = 'sb_publishable_ZSw0bx0SCUNmuVW_KBzu-A_2apHB-U5';
+    const db = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+    function autoSlug() {
+      const t = document.getElementById('mTitle').value;
+      document.getElementById('mSlug').value = t.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+    }
+
+    async function checkSession() {
+      const { data: { session } } = await db.auth.getSession();
+      document.getElementById('loginCard').classList.toggle('hidden', !!session);
+      document.getElementById('adminPanel').classList.toggle('hidden', !session);
+      document.getElementById('logoutBtn').classList.toggle('hidden', !session);
+    }
+
+    async function adminLogin() {
+      const email = document.getElementById('loginEmail').value.trim();
+      const password = document.getElementById('loginPassword').value;
+      const { error } = await db.auth.signInWithPassword({ email, password });
+      if (error) {
+        document.getElementById('loginStatus').textContent = error.message;
+      } else {
+        checkSession();
+      }
+    }
+
+    document.getElementById('logoutBtn').onclick = async () => {
+      await db.auth.signOut();
+      checkSession();
+    };
+
+    async function saveMovie() {
+      const payload = {
+        title: document.getElementById('mTitle').value.trim(),
+        slug: document.getElementById('mSlug').value.trim(),
+        poster_url: document.getElementById('mPoster').value.trim(),
+        release_year: Number(document.getElementById('mYear').value) || 2026,
+        genre: document.getElementById('mGenre').value,
+        rating: Number(document.getElementById('mRating').value) || null,
+        ott_platform: document.getElementById('mOtt').value.trim(),
+        ott_link: document.getElementById('mOttLink').value.trim(),
+        trailer_url: document.getElementById('mTrailer').value.trim(),
+        review_content: document.getElementById('mReview').value.trim(),
+        affiliate_label: document.getElementById('mAffLabel').value.trim(),
+        affiliate_url: document.getElementById('mAffUrl').value.trim(),
+        is_featured: document.getElementById('mFeatured').checked
+      };
+      const { error } = await db.from('movies').insert([payload]);
+      document.getElementById('movieStatus').textContent = error ? 'Error: ' + error.message : 'Movie published successfully!';
+    }
+
+    async function saveDeal() {
+      const payload = {
+        title: document.getElementById('dTitle').value.trim(),
+        price: document.getElementById('dPrice').value.trim(),
+        platform: document.getElementById('dPlatform').value,
+        image_url: document.getElementById('dImage').value.trim(),
+        affiliate_url: document.getElementById('dUrl').value.trim()
+      };
+      const { error } = await db.from('deals').insert([payload]);
+      document.getElementById('dealStatus').textContent = error ? 'Error: ' + error.message : 'Deal published successfully!';
+    }
+
+    checkSession();
+  </script>
+</body>
+</html>
