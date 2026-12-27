@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Filmy Radar — Official Movie Reviews, OTT Release Dates & Deals</title>
+  <link rel="stylesheet" href="style.css" />
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+  <!-- Top Navbar -->
+  <header class="navbar">
+    <div class="nav-container">
+      <a href="index.html" class="logo">FILMY <span>RADAR</span></a>
+      <nav class="nav-links">
+        <a href="index.html" class="active">Home</a>
+        <a href="#" onclick="filterCategory('Bollywood'); return false;">Bollywood</a>
+        <a href="#" onclick="filterCategory('Hindi Dubbed'); return false;">Hindi Dubbed</a>
+        <a href="#" onclick="filterCategory('Web Series'); return false;">Web Series</a>
+        <a href="#deals-section">Deals & Gear</a>
+      </nav>
+      <div class="nav-search">
+        <input type="text" id="navSearchInput" placeholder="Search movie..." />
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Container -->
+  <main class="main-wrapper">
+    <!-- Left Content Area -->
+    <section class="content-area">
+      <div class="announcement-banner">
+        Official Movie Reviews, OTT Release Dates & Best Deals.
+      </div>
+
+      <div class="big-search-bar">
+        <input type="text" id="mainSearchInput" placeholder="Search Movie or Web Series..." />
+        <button onclick="applySearch()">Search</button>
+      </div>
+
+      <div class="section-header">
+        <h2 id="gridHeading">| Featured Titles</h2>
+      </div>
+      <div id="moviesGrid" class="movies-grid">
+        <p class="loading-text">Loading movies...</p>
+      </div>
+
+      <!-- Deals & Gear Section (Amazon / Flipkart Affiliate) -->
+      <div class="section-header" id="deals-section" style="margin-top: 40px;">
+        <h2>| Deals & Gear (Amazon & Flipkart)</h2>
+      </div>
+      <div id="dealsGrid" class="deals-grid">
+        <p class="loading-text">Loading deals...</p>
+      </div>
+      <p class="affiliate-note">
+        *Disclosure: Some links above are affiliate links. We may earn a small commission at no extra cost to you.
+      </p>
+    </section>
+
+    <!-- Right Sidebar -->
+    <aside class="sidebar">
+      <div class="sidebar-box">
+        <h3>Genres</h3>
+        <ul id="genreList" class="genre-list"></ul>
+      </div>
+
+      <div class="sidebar-box">
+        <h3>Release Year</h3>
+        <div id="yearGrid" class="year-grid"></div>
+      </div>
+    </aside>
+  </main>
+
+  <footer class="footer">
+    <p>© 2026 Filmy Radar — Official Movie Reviews & OTT Guide</p>
+    <div class="footer-links">
+      <a href="about.html">About Us</a>
+      <a href="contact.html">Contact</a>
+      <a href="privacy.html">Privacy Policy</a>
+    </div>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
