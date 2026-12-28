@@ -4,6 +4,37 @@ const SUPABASE_ANON_KEY = 'sb_publishable_ZSw0bx0SCUNmuVW_KBzu-A_2apHB-U5';
 const db = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
 let allMovies = [];
+let currentFilteredMovies = [];
+let currentPage = 1;
+const MOVIES_PER_PAGE = 15;
+
+function setActiveNav(id) {
+  document.querySelectorAll('.nav-links a').forEach(a => a.classList.remove('active'));
+  const el = document.getElementById(id);
+  if (el) el.classList.add('active');
+}
+
+function showHome() {
+  setActiveNav('navHome');
+  document.getElementById('moviesSection').classList.remove('hidden');
+  document.getElementById('searchSection').classList.remove('hidden');
+  document.getElementById('dealsWrapper').classList.remove('hidden');
+  document.getElementById('deals-section').style.marginTop = '40px';
+  document.getElementById('gridHeading').textContent = '| Featured Titles';
+  currentFilteredMovies = allMovies;
+  currentPage = 1;
+  renderMoviesPage();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function showDealsOnly() {
+  setActiveNav('navDeals');
+  document.getElementById('moviesSection').classList.add('hidden');
+  document.getElementById('searchSection').classList.add('hidden');
+  document.getElementById('dealsWrapper').classList.remove('hidden');
+  document.getElementById('deals-section').style.marginTop = '10px';
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
 
 async function loadMovies() {
   const { data, error } = await db
@@ -17,18 +48,30 @@ async function loadMovies() {
   }
 
   allMovies = data || [];
-  renderMovies(allMovies);
+  currentFilteredMovies = allMovies;
+  currentPage = 1;
+  renderMoviesPage();
   renderSidebar(allMovies);
 }
 
-function renderMovies(movies) {
+function renderMoviesPage() {
   const grid = document.getElementById('moviesGrid');
-  if (!movies.length) {
+  const paginationEl = document.getElementById('pagination');
+
+  if (!currentFilteredMovies.length) {
     grid.innerHTML = `<p style="color:#888;">Abhi koi movie add nahi hui hai. admin.html se add karein!</p>`;
+    paginationEl.innerHTML = '';
     return;
   }
 
-  grid.innerHTML = movies.map(m => `
+  const totalPages = Math.ceil(currentFilteredMovies.length / MOVIES_PER_PAGE);
+  if (currentPage > totalPages) currentPage = totalPages;
+  if (currentPage < 1) currentPage = 1;
+
+  const start = (currentPage - 1) * MOVIES_PER_PAGE;
+  const pageMovies = currentFilteredMovies.slice(start, start + MOVIES_PER_PAGE);
+
+  grid.innerHTML = pageMovies.map(m => `
     <a href="movie.html?slug=${encodeURIComponent(m.slug)}" class="movie-card">
       ${m.is_featured ? '<span class="badge-featured">FEATURED</span>' : ''}
       ${m.rating ? `<span class="badge-rating">★ ${m.rating}</span>` : ''}
@@ -39,6 +82,25 @@ function renderMovies(movies) {
       </div>
     </a>
   `).join('');
+
+  // Pagination buttons (sirf tab dikhenge jab 15 se zyada movies hon)
+  if (totalPages <= 1) {
+    paginationEl.innerHTML = '';
+    return;
+  }
+
+  let pagesHtml = `<button class="page-btn" onclick="goToPage(${currentPage - 1})" ${currentPage === 1 ? 'disabled' : ''}>← Prev</button>`;
+  for (let i = 1; i <= totalPages; i++) {
+    pagesHtml += `<button class="page-btn ${i === currentPage ? 'active' : ''}" onclick="goToPage(${i})">${i}</button>`;
+  }
+  pagesHtml += `<button class="page-btn" onclick="goToPage(${currentPage + 1})" ${currentPage === totalPages ? 'disabled' : ''}>Next →</button>`;
+  paginationEl.innerHTML = pagesHtml;
+}
+
+function goToPage(page) {
+  currentPage = page;
+  renderMoviesPage();
+  document.getElementById('moviesSection').scrollIntoView({ behavior: 'smooth' });
 }
 
 function renderSidebar(movies) {
@@ -68,36 +130,57 @@ function renderSidebar(movies) {
 }
 
 function filterCategory(cat) {
+  document.getElementById('moviesSection').classList.remove('hidden');
+  document.getElementById('searchSection').classList.remove('hidden');
+  document.getElementById('dealsWrapper').classList.add('hidden');
   document.getElementById('gridHeading').textContent = `| ${cat}`;
-  const filtered = allMovies.filter(m =>
+
+  if (cat === 'Bollywood') setActiveNav('navBollywood');
+  else if (cat === 'Hindi Dubbed') setActiveNav('navHindi');
+  else if (cat === 'Web Series') setActiveNav('navSeries');
+
+  currentFilteredMovies = allMovies.filter(m =>
     (m.genre && m.genre.toLowerCase().includes(cat.toLowerCase())) ||
     (m.language && m.language.toLowerCase().includes(cat.toLowerCase()))
   );
-  renderMovies(filtered);
+  currentPage = 1;
+  renderMoviesPage();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
 function filterYear(year) {
+  document.getElementById('moviesSection').classList.remove('hidden');
+  document.getElementById('searchSection').classList.remove('hidden');
+  document.getElementById('dealsWrapper').classList.add('hidden');
   document.getElementById('gridHeading').textContent = `| Release Year: ${year}`;
-  renderMovies(allMovies.filter(m => Number(m.release_year) === Number(year)));
+  currentFilteredMovies = allMovies.filter(m => Number(m.release_year) === Number(year));
+  currentPage = 1;
+  renderMoviesPage();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
 function applySearch() {
   const query = (document.getElementById('mainSearchInput').value || document.getElementById('navSearchInput').value).trim().toLowerCase();
+  document.getElementById('moviesSection').classList.remove('hidden');
+  document.getElementById('searchSection').classList.remove('hidden');
+
   if (!query) {
-    document.getElementById('gridHeading').textContent = '| Featured Titles';
-    renderMovies(allMovies);
+    showHome();
     return;
   }
+
+  document.getElementById('dealsWrapper').classList.add('hidden');
   document.getElementById('gridHeading').textContent = `| Search: "${query}"`;
-  renderMovies(allMovies.filter(m => m.title.toLowerCase().includes(query)));
+  currentFilteredMovies = allMovies.filter(m => m.title.toLowerCase().includes(query));
+  currentPage = 1;
+  renderMoviesPage();
 }
 
 async function loadDeals() {
   const { data } = await db
     .from('deals')
     .select('*')
-    .order('created_at', { ascending: false })
-    .limit(4);
+    .order('created_at', { ascending: false });
 
   const grid = document.getElementById('dealsGrid');
   if (!data || !data.length) {
@@ -108,7 +191,7 @@ async function loadDeals() {
   grid.innerHTML = data.map(d => `
     <div class="deal-card">
       <div>
-        <img src="${d.image_url || 'https://via.placeholder.com/200x120?text=Deal'}" alt="${d.title}" />
+        <img src="${d.image_url || 'https://via.placeholder.com/200x120?text=Deal'}" alt="${d.title}" loading="lazy" />
         <div class="deal-title">${d.title}</div>
         <div class="deal-price">${d.price || ''}</div>
       </div>
@@ -125,3 +208,4 @@ document.getElementById('navSearchInput').addEventListener('keyup', (e) => {
 
 loadMovies();
 loadDeals();
+
