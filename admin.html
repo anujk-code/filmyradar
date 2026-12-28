@@ -119,16 +119,52 @@
         <input type="text" id="mTrailer" placeholder="https://youtube.com/watch?v=..." />
         <label>Review & Storyline</label>
         <textarea id="mReview" rows="5" placeholder="Yahan original review aur story likhein..."></textarea>
-        <div class="row-2">
-          <div>
-            <label>Affiliate Label (optional)</label>
-            <input type="text" id="mAffLabel" placeholder="Buy Fire TV Stick on Amazon" />
+
+        <!-- Multiple Affiliate Links Section (10 links) -->
+        <label>Affiliate Links (10 tak — jitna mann utna bharein, baaki khaali chhod dein)</label>
+        <div class="ott-box">
+          <div class="ott-row">
+            <input type="text" id="affLabel1" placeholder="Link 1 Label (e.g. Fire TV Stick on Amazon)" />
+            <input type="text" id="affUrl1" placeholder="https://amzn.to/... (Main Affiliate Link)" />
           </div>
-          <div>
-            <label>Affiliate URL (optional)</label>
-            <input type="text" id="mAffUrl" placeholder="https://amzn.to/..." />
+          <div class="ott-row">
+            <input type="text" id="affLabel2" placeholder="Link 2 Label (e.g. boAt Soundbar on Flipkart)" />
+            <input type="text" id="affUrl2" placeholder="https://..." />
+          </div>
+          <div class="ott-row">
+            <input type="text" id="affLabel3" placeholder="Link 3 Label (optional)" />
+            <input type="text" id="affUrl3" placeholder="https://..." />
+          </div>
+          <div class="ott-row">
+            <input type="text" id="affLabel4" placeholder="Link 4 Label (optional)" />
+            <input type="text" id="affUrl4" placeholder="https://..." />
+          </div>
+          <div class="ott-row">
+            <input type="text" id="affLabel5" placeholder="Link 5 Label (optional)" />
+            <input type="text" id="affUrl5" placeholder="https://..." />
+          </div>
+          <div class="ott-row">
+            <input type="text" id="affLabel6" placeholder="Link 6 Label (optional)" />
+            <input type="text" id="affUrl6" placeholder="https://..." />
+          </div>
+          <div class="ott-row">
+            <input type="text" id="affLabel7" placeholder="Link 7 Label (optional)" />
+            <input type="text" id="affUrl7" placeholder="https://..." />
+          </div>
+          <div class="ott-row">
+            <input type="text" id="affLabel8" placeholder="Link 8 Label (optional)" />
+            <input type="text" id="affUrl8" placeholder="https://..." />
+          </div>
+          <div class="ott-row">
+            <input type="text" id="affLabel9" placeholder="Link 9 Label (optional)" />
+            <input type="text" id="affUrl9" placeholder="https://..." />
+          </div>
+          <div class="ott-row" style="margin-bottom:0;">
+            <input type="text" id="affLabel10" placeholder="Link 10 Label (optional)" />
+            <input type="text" id="affUrl10" placeholder="https://..." />
           </div>
         </div>
+
         <label><input type="checkbox" id="mFeatured" style="width:auto;" /> Mark as Featured</label>
         <button class="btn" onclick="saveMovie()">Publish Movie</button>
         <div id="movieStatus" class="status"></div>
@@ -184,7 +220,7 @@
               <option>Levi's</option>
               <option>Other (CashKaro / EarnKaro)</option>
             </select>
-            </div>
+          </div>
           <div>
             <label>Image URL</label>
             <input type="text" id="dImage" placeholder="https://..." />
@@ -255,10 +291,29 @@
         if (url) ottLinks.push(name ? `${name}: ${url}` : url);
       }
 
-      // Review text ke neeche extra OTT links attach karein (taaki movie.html mein bhi sab dikhein)
+      // 10 Affiliate links collect karein
+      const affLinks = [];
+      let mainAffLabel = '';
+      let mainAffUrl = '';
+      for (let i = 1; i <= 10; i++) {
+        const label = document.getElementById('affLabel' + i).value.trim();
+        const url = document.getElementById('affUrl' + i).value.trim();
+        if (url) {
+          if (!mainAffUrl) {
+            mainAffLabel = label || 'Check Deal';
+            mainAffUrl = url;
+          }
+          affLinks.push(label ? `${label}: ${url}` : url);
+        }
+      }
+
+      // Review text ke neeche extra OTT aur Affiliate links attach karein
       let reviewText = document.getElementById('mReview').value.trim();
       if (ottLinks.length > 1) {
         reviewText += `\n\n--- Watch On ---\n${ottLinks.join('\n')}`;
+      }
+      if (affLinks.length > 1) {
+        reviewText += `\n\n--- Recommended Deals & Gear ---\n${affLinks.join('\n')}`;
       }
 
       const firstUrl =
@@ -278,8 +333,8 @@
         ott_link: firstUrl,
         trailer_url: document.getElementById('mTrailer').value.trim(),
         review_content: reviewText,
-        affiliate_label: document.getElementById('mAffLabel').value.trim(),
-        affiliate_url: document.getElementById('mAffUrl').value.trim(),
+        affiliate_label: mainAffLabel,
+        affiliate_url: mainAffUrl,
         is_featured: document.getElementById('mFeatured').checked
       };
 
@@ -296,9 +351,13 @@
     }
 
     function clearMovieForm() {
-      ['mTitle', 'mSlug', 'mPoster', 'mRating', 'mTrailer', 'mReview', 'mAffLabel', 'mAffUrl',
+      ['mTitle', 'mSlug', 'mPoster', 'mRating', 'mTrailer', 'mReview',
        'ottName1', 'ottUrl1', 'ottName2', 'ottUrl2', 'ottName3', 'ottUrl3', 'ottName4', 'ottUrl4']
       .forEach(id => { document.getElementById(id).value = ''; });
+      for (let i = 1; i <= 10; i++) {
+        document.getElementById('affLabel' + i).value = '';
+        document.getElementById('affUrl' + i).value = '';
+      }
       document.getElementById('mYear').value = '2026';
       document.getElementById('mFeatured').checked = false;
     }
