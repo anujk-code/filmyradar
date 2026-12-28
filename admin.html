@@ -20,6 +20,8 @@
     .hidden { display: none; }
     .ott-row { display: grid; grid-template-columns: 1fr 1.6fr; gap: 10px; margin-bottom: 8px; }
     .ott-box { background: #111114; border: 1px solid #2a2a32; padding: 12px; border-radius: 8px; margin-top: 8px; }
+    .deal-item-box { background: #111114; border: 1px solid #2a2a32; padding: 14px; border-radius: 8px; margin-bottom: 14px; }
+    .deal-item-box h3 { color: #fff; font-size: 14px; margin: 0 0 8px 0; border-bottom: 1px solid #2a2a32; padding-bottom: 6px; }
     .movie-list { display: flex; flex-direction: column; gap: 10px; }
     .movie-item { display: flex; justify-content: space-between; align-items: center; background: #111114; border: 1px solid #2a2a32; padding: 12px 14px; border-radius: 8px; gap: 12px; }
     .movie-meta { display: flex; flex-direction: column; gap: 2px; }
@@ -119,52 +121,16 @@
         <input type="text" id="mTrailer" placeholder="https://youtube.com/watch?v=..." />
         <label>Review & Storyline</label>
         <textarea id="mReview" rows="5" placeholder="Yahan original review aur story likhein..."></textarea>
-
-        <!-- Multiple Affiliate Links Section (10 links) -->
-        <label>Affiliate Links (10 tak — jitna mann utna bharein, baaki khaali chhod dein)</label>
-        <div class="ott-box">
-          <div class="ott-row">
-            <input type="text" id="affLabel1" placeholder="Link 1 Label (e.g. Fire TV Stick on Amazon)" />
-            <input type="text" id="affUrl1" placeholder="https://amzn.to/... (Main Affiliate Link)" />
+        <div class="row-2">
+          <div>
+            <label>Affiliate Label (optional)</label>
+            <input type="text" id="mAffLabel" placeholder="Buy Fire TV Stick on Amazon" />
           </div>
-          <div class="ott-row">
-            <input type="text" id="affLabel2" placeholder="Link 2 Label (e.g. boAt Soundbar on Flipkart)" />
-            <input type="text" id="affUrl2" placeholder="https://..." />
-          </div>
-          <div class="ott-row">
-            <input type="text" id="affLabel3" placeholder="Link 3 Label (optional)" />
-            <input type="text" id="affUrl3" placeholder="https://..." />
-          </div>
-          <div class="ott-row">
-            <input type="text" id="affLabel4" placeholder="Link 4 Label (optional)" />
-            <input type="text" id="affUrl4" placeholder="https://..." />
-          </div>
-          <div class="ott-row">
-            <input type="text" id="affLabel5" placeholder="Link 5 Label (optional)" />
-            <input type="text" id="affUrl5" placeholder="https://..." />
-          </div>
-          <div class="ott-row">
-            <input type="text" id="affLabel6" placeholder="Link 6 Label (optional)" />
-            <input type="text" id="affUrl6" placeholder="https://..." />
-          </div>
-          <div class="ott-row">
-            <input type="text" id="affLabel7" placeholder="Link 7 Label (optional)" />
-            <input type="text" id="affUrl7" placeholder="https://..." />
-          </div>
-          <div class="ott-row">
-            <input type="text" id="affLabel8" placeholder="Link 8 Label (optional)" />
-            <input type="text" id="affUrl8" placeholder="https://..." />
-          </div>
-          <div class="ott-row">
-            <input type="text" id="affLabel9" placeholder="Link 9 Label (optional)" />
-            <input type="text" id="affUrl9" placeholder="https://..." />
-          </div>
-          <div class="ott-row" style="margin-bottom:0;">
-            <input type="text" id="affLabel10" placeholder="Link 10 Label (optional)" />
-            <input type="text" id="affUrl10" placeholder="https://..." />
+          <div>
+            <label>Affiliate URL (optional)</label>
+            <input type="text" id="mAffUrl" placeholder="https://amzn.to/..." />
           </div>
         </div>
-
         <label><input type="checkbox" id="mFeatured" style="width:auto;" /> Mark as Featured</label>
         <button class="btn" onclick="saveMovie()">Publish Movie</button>
         <div id="movieStatus" class="status"></div>
@@ -182,53 +148,12 @@
         <div id="deleteStatus" class="status"></div>
       </div>
 
+      <!-- Bulk Add Deal / Gear Section (10 links) -->
       <div class="card">
-        <h2>+ Add Deal / Gear (Flipkart & Amazon)</h2>
-        <div class="row-2">
-          <div>
-            <label>Product Title *</label>
-            <input type="text" id="dTitle" placeholder="Amazon Fire TV Stick 4K" />
-          </div>
-          <div>
-            <label>Price</label>
-            <input type="text" id="dPrice" placeholder="₹3,999" />
-          </div>
-        </div>
-        <div class="row-2">
-          <div>
-            <label>Platform</label>
-            <select id="dPlatform">
-              <option>Amazon</option>
-              <option>Flipkart</option>
-              <option>Myntra</option>
-              <option>Ajio</option>
-              <option>Meesho</option>
-              <option>Shopsy</option>
-              <option>Nykaa</option>
-              <option>Nykaa Fashion</option>
-              <option>Tata CLiQ</option>
-              <option>Croma</option>
-              <option>Reliance Digital</option>
-              <option>Vijay Sales</option>
-              <option>FirstCry</option>
-              <option>Mamaearth</option>
-              <option>boAt</option>
-              <option>Noise</option>
-              <option>Puma</option>
-              <option>Adidas</option>
-              <option>Nike</option>
-              <option>Levi's</option>
-              <option>Other (CashKaro / EarnKaro)</option>
-            </select>
-          </div>
-          <div>
-            <label>Image URL</label>
-            <input type="text" id="dImage" placeholder="https://..." />
-          </div>
-        </div>
-        <label>Affiliate URL *</label>
-        <input type="text" id="dUrl" placeholder="https://..." />
-        <button class="btn" onclick="saveDeal()">Publish Deal</button>
+        <h2>+ Add Deal / Gear (Flipkart, Amazon, Myntra, Ajio...)</h2>
+        <p style="color:#999; font-size:13px; margin-bottom:14px;">Ek baar mein 1 se 10 tak deals daal sakte hain — jitna mann utna bharein, baaki khaali chhod dein.</p>
+        <div id="dealsContainer"></div>
+        <button class="btn" onclick="saveDeals()">Publish All Deals</button>
         <div id="dealStatus" class="status"></div>
       </div>
     </div>
@@ -238,6 +163,49 @@
     const SUPABASE_URL = 'https://nzpgfcdaxjztggkjozzn.supabase.co';
     const SUPABASE_ANON_KEY = 'sb_publishable_ZSw0bx0SCUNmuVW_KBzu-A_2apHB-U5';
     const db = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+    const PLATFORM_OPTIONS = [
+      'Amazon', 'Flipkart', 'Myntra', 'Ajio', 'Meesho', 'Shopsy',
+      'Nykaa', 'Nykaa Fashion', 'Tata CLiQ', 'Croma', 'Reliance Digital',
+      'Vijay Sales', 'FirstCry', 'Mamaearth', 'boAt', 'Noise',
+      'Puma', 'Adidas', 'Nike', "Levi's", 'Other (CashKaro / EarnKaro)'
+    ];
+
+    function renderDealForms() {
+      const container = document.getElementById('dealsContainer');
+      const optionsHtml = PLATFORM_OPTIONS.map(p => `<option>${p}</option>`).join('');
+      let html = '';
+      for (let i = 1; i <= 10; i++) {
+        html += `
+          <div class="deal-item-box">
+            <h3>Deal #${i}</h3>
+            <div class="row-2">
+              <div>
+                <label>Product Title</label>
+                <input type="text" id="dTitle${i}" placeholder="Amazon Fire TV Stick 4K" />
+              </div>
+              <div>
+                <label>Price</label>
+                <input type="text" id="dPrice${i}" placeholder="₹3,999" />
+              </div>
+            </div>
+            <div class="row-2">
+              <div>
+                <label>Platform</label>
+                <select id="dPlatform${i}">${optionsHtml}</select>
+              </div>
+              <div>
+                <label>Image URL</label>
+                <input type="text" id="dImage${i}" placeholder="https://..." />
+              </div>
+            </div>
+            <label>Affiliate URL</label>
+            <input type="text" id="dUrl${i}" placeholder="https://..." />
+          </div>
+        `;
+      }
+      container.innerHTML = html;
+    }
 
     function autoSlug() {
       const t = document.getElementById('mTitle').value;
@@ -281,7 +249,6 @@
         return;
       }
 
-      // 4 OTT platforms collect karein
       const ottNames = [];
       const ottLinks = [];
       for (let i = 1; i <= 4; i++) {
@@ -291,29 +258,9 @@
         if (url) ottLinks.push(name ? `${name}: ${url}` : url);
       }
 
-      // 10 Affiliate links collect karein
-      const affLinks = [];
-      let mainAffLabel = '';
-      let mainAffUrl = '';
-      for (let i = 1; i <= 10; i++) {
-        const label = document.getElementById('affLabel' + i).value.trim();
-        const url = document.getElementById('affUrl' + i).value.trim();
-        if (url) {
-          if (!mainAffUrl) {
-            mainAffLabel = label || 'Check Deal';
-            mainAffUrl = url;
-          }
-          affLinks.push(label ? `${label}: ${url}` : url);
-        }
-      }
-
-      // Review text ke neeche extra OTT aur Affiliate links attach karein
       let reviewText = document.getElementById('mReview').value.trim();
       if (ottLinks.length > 1) {
         reviewText += `\n\n--- Watch On ---\n${ottLinks.join('\n')}`;
-      }
-      if (affLinks.length > 1) {
-        reviewText += `\n\n--- Recommended Deals & Gear ---\n${affLinks.join('\n')}`;
       }
 
       const firstUrl =
@@ -333,8 +280,8 @@
         ott_link: firstUrl,
         trailer_url: document.getElementById('mTrailer').value.trim(),
         review_content: reviewText,
-        affiliate_label: mainAffLabel,
-        affiliate_url: mainAffUrl,
+        affiliate_label: document.getElementById('mAffLabel').value.trim(),
+        affiliate_url: document.getElementById('mAffUrl').value.trim(),
         is_featured: document.getElementById('mFeatured').checked
       };
 
@@ -351,13 +298,9 @@
     }
 
     function clearMovieForm() {
-      ['mTitle', 'mSlug', 'mPoster', 'mRating', 'mTrailer', 'mReview',
+      ['mTitle', 'mSlug', 'mPoster', 'mRating', 'mTrailer', 'mReview', 'mAffLabel', 'mAffUrl',
        'ottName1', 'ottUrl1', 'ottName2', 'ottUrl2', 'ottName3', 'ottUrl3', 'ottName4', 'ottUrl4']
       .forEach(id => { document.getElementById(id).value = ''; });
-      for (let i = 1; i <= 10; i++) {
-        document.getElementById('affLabel' + i).value = '';
-        document.getElementById('affUrl' + i).value = '';
-      }
       document.getElementById('mYear').value = '2026';
       document.getElementById('mFeatured').checked = false;
     }
@@ -407,20 +350,47 @@
       }
     }
 
-    async function saveDeal() {
-      const payload = {
-        title: document.getElementById('dTitle').value.trim(),
-        price: document.getElementById('dPrice').value.trim(),
-        platform: document.getElementById('dPlatform').value,
-        image_url: document.getElementById('dImage').value.trim(),
-        affiliate_url: document.getElementById('dUrl').value.trim()
-      };
-      const { error } = await db.from('deals').insert([payload]);
+    async function saveDeals() {
       const dealStatus = document.getElementById('dealStatus');
-      dealStatus.style.color = error ? '#ff5252' : '#4caf50';
-      dealStatus.textContent = error ? 'Error: ' + error.message : 'Deal published successfully!';
+      const dealsToInsert = [];
+
+      for (let i = 1; i <= 10; i++) {
+        const title = document.getElementById('dTitle' + i).value.trim();
+        const url = document.getElementById('dUrl' + i).value.trim();
+        if (title && url) {
+          dealsToInsert.push({
+            title,
+            price: document.getElementById('dPrice' + i).value.trim(),
+            platform: document.getElementById('dPlatform' + i).value,
+            image_url: document.getElementById('dImage' + i).value.trim(),
+            affiliate_url: url
+          });
+        }
+      }
+
+      if (dealsToInsert.length === 0) {
+        dealStatus.style.color = '#ff5252';
+        dealStatus.textContent = 'Kam se kam 1 deal ka Title aur Affiliate URL zaroor bharein!';
+        return;
+      }
+
+      const { error } = await db.from('deals').insert(dealsToInsert);
+      if (error) {
+        dealStatus.style.color = '#ff5252';
+        dealStatus.textContent = 'Error: ' + error.message;
+      } else {
+        dealStatus.style.color = '#4caf50';
+        dealStatus.textContent = `${dealsToInsert.length} deal(s) published successfully!`;
+        for (let i = 1; i <= 10; i++) {
+          document.getElementById('dTitle' + i).value = '';
+          document.getElementById('dPrice' + i).value = '';
+          document.getElementById('dImage' + i).value = '';
+          document.getElementById('dUrl' + i).value = '';
+        }
+      }
     }
 
+    renderDealForms();
     checkSession();
   </script>
 </body>
