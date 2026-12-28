@@ -15,8 +15,20 @@
     .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
     .btn { margin-top: 16px; background: #e50914; color: #fff; border: none; padding: 11px 20px; border-radius: 6px; font-weight: 700; cursor: pointer; }
     .btn-sec { background: #333; margin-left: 8px; }
+    .btn-small { margin-top: 0; padding: 6px 12px; font-size: 12px; }
     .status { margin-top: 10px; font-size: 13px; color: #4caf50; }
     .hidden { display: none; }
+    .ott-row { display: grid; grid-template-columns: 1fr 1.6fr; gap: 10px; margin-bottom: 8px; }
+    .ott-box { background: #111114; border: 1px solid #2a2a32; padding: 12px; border-radius: 8px; margin-top: 8px; }
+    .movie-list { display: flex; flex-direction: column; gap: 10px; }
+    .movie-item { display: flex; justify-content: space-between; align-items: center; background: #111114; border: 1px solid #2a2a32; padding: 12px 14px; border-radius: 8px; gap: 12px; }
+    .movie-meta { display: flex; flex-direction: column; gap: 2px; }
+    .movie-meta strong { color: #fff; font-size: 14px; }
+    .movie-meta span { color: #999; font-size: 12px; }
+    @media (max-width: 600px) {
+      .row-2, .ott-row { grid-template-columns: 1fr; }
+      .movie-item { flex-direction: column; align-items: flex-start; }
+    }
   </style>
 </head>
 <body>
@@ -81,16 +93,28 @@
             <input type="number" step="0.1" id="mRating" placeholder="8.5" />
           </div>
         </div>
-        <div class="row-2">
-          <div>
-            <label>OTT Platform</label>
-            <input type="text" id="mOtt" placeholder="Netflix / Prime Video / Hotstar" />
+
+        <!-- Multiple OTT Links Section -->
+        <label>OTT Platforms & Links (4 tak alag-alag link add kar sakte hain)</label>
+        <div class="ott-box">
+          <div class="ott-row">
+            <input type="text" id="ottName1" placeholder="Platform 1 (e.g. Netflix)" />
+            <input type="text" id="ottUrl1" placeholder="https://... (Main OTT Link)" />
           </div>
-          <div>
-            <label>Official OTT Link</label>
-            <input type="text" id="mOttLink" placeholder="https://..." />
+          <div class="ott-row">
+            <input type="text" id="ottName2" placeholder="Platform 2 (e.g. Prime Video)" />
+            <input type="text" id="ottUrl2" placeholder="https://..." />
+          </div>
+          <div class="ott-row">
+            <input type="text" id="ottName3" placeholder="Platform 3 (e.g. JioHotstar)" />
+            <input type="text" id="ottUrl3" placeholder="https://..." />
+          </div>
+          <div class="ott-row" style="margin-bottom:0;">
+            <input type="text" id="ottName4" placeholder="Platform 4 (e.g. YouTube)" />
+            <input type="text" id="ottUrl4" placeholder="https://..." />
           </div>
         </div>
+
         <label>YouTube Trailer URL</label>
         <input type="text" id="mTrailer" placeholder="https://youtube.com/watch?v=..." />
         <label>Review & Storyline</label>
@@ -108,6 +132,18 @@
         <label><input type="checkbox" id="mFeatured" style="width:auto;" /> Mark as Featured</label>
         <button class="btn" onclick="saveMovie()">Publish Movie</button>
         <div id="movieStatus" class="status"></div>
+      </div>
+
+      <!-- Manage / Delete Movies Section -->
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
+          <h2 style="margin:0;">Manage Published Movies</h2>
+          <button class="btn btn-sec btn-small" onclick="loadMovies()">Refresh List</button>
+        </div>
+        <div id="movieList" class="movie-list">
+          <span style="color:#999; font-size:13px;">Loading movies...</span>
+        </div>
+        <div id="deleteStatus" class="status"></div>
       </div>
 
       <div class="card">
@@ -158,6 +194,9 @@
       document.getElementById('loginCard').classList.toggle('hidden', !!session);
       document.getElementById('adminPanel').classList.toggle('hidden', !session);
       document.getElementById('logoutBtn').classList.toggle('hidden', !session);
+      if (session) {
+        loadMovies();
+      }
     }
 
     async function adminLogin() {
@@ -177,23 +216,117 @@
     };
 
     async function saveMovie() {
+      const statusEl = document.getElementById('movieStatus');
+      const title = document.getElementById('mTitle').value.trim();
+      const slug = document.getElementById('mSlug').value.trim();
+
+      if (!title || !slug) {
+        statusEl.style.color = '#ff5252';
+        statusEl.textContent = 'Title aur Slug zaroori hain!';
+        return;
+      }
+
+      // 4 OTT platforms collect karein
+      const ottNames = [];
+      const ottLinks = [];
+      for (let i = 1; i <= 4; i++) {
+        const name = document.getElementById('ottName' + i).value.trim();
+        const url = document.getElementById('ottUrl' + i).value.trim();
+        if (name) ottNames.push(name);
+        if (url) ottLinks.push(name ? `${name}: ${url}` : url);
+      }
+
+      // Review text ke neeche extra OTT links attach karein (taaki movie.html mein bhi sab dikhein)
+      let reviewText = document.getElementById('mReview').value.trim();
+      if (ottLinks.length > 1) {
+        reviewText += `\n\n--- Watch On ---\n${ottLinks.join('\n')}`;
+      }
+
+      const firstUrl =
+        document.getElementById('ottUrl1').value.trim() ||
+        document.getElementById('ottUrl2').value.trim() ||
+        document.getElementById('ottUrl3').value.trim() ||
+        document.getElementById('ottUrl4').value.trim();
+
       const payload = {
-        title: document.getElementById('mTitle').value.trim(),
-        slug: document.getElementById('mSlug').value.trim(),
+        title,
+        slug,
         poster_url: document.getElementById('mPoster').value.trim(),
         release_year: Number(document.getElementById('mYear').value) || 2026,
         genre: document.getElementById('mGenre').value,
         rating: Number(document.getElementById('mRating').value) || null,
-        ott_platform: document.getElementById('mOtt').value.trim(),
-        ott_link: document.getElementById('mOttLink').value.trim(),
+        ott_platform: ottNames.join(', '),
+        ott_link: firstUrl,
         trailer_url: document.getElementById('mTrailer').value.trim(),
-        review_content: document.getElementById('mReview').value.trim(),
+        review_content: reviewText,
         affiliate_label: document.getElementById('mAffLabel').value.trim(),
         affiliate_url: document.getElementById('mAffUrl').value.trim(),
         is_featured: document.getElementById('mFeatured').checked
       };
+
       const { error } = await db.from('movies').insert([payload]);
-      document.getElementById('movieStatus').textContent = error ? 'Error: ' + error.message : 'Movie published successfully!';
+      if (error) {
+        statusEl.style.color = '#ff5252';
+        statusEl.textContent = 'Error: ' + error.message;
+      } else {
+        statusEl.style.color = '#4caf50';
+        statusEl.textContent = 'Movie published successfully!';
+        clearMovieForm();
+        loadMovies();
+      }
+    }
+
+    function clearMovieForm() {
+      ['mTitle', 'mSlug', 'mPoster', 'mRating', 'mTrailer', 'mReview', 'mAffLabel', 'mAffUrl',
+       'ottName1', 'ottUrl1', 'ottName2', 'ottUrl2', 'ottName3', 'ottUrl3', 'ottName4', 'ottUrl4']
+      .forEach(id => { document.getElementById(id).value = ''; });
+      document.getElementById('mYear').value = '2026';
+      document.getElementById('mFeatured').checked = false;
+    }
+
+    async function loadMovies() {
+      const listEl = document.getElementById('movieList');
+      listEl.innerHTML = '<span style="color:#999; font-size:13px;">Loading movies...</span>';
+
+      const { data, error } = await db
+        .from('movies')
+        .select('id, title, release_year, genre, ott_platform')
+        .order('id', { ascending: false });
+
+      if (error) {
+        listEl.innerHTML = `<span style="color:#ff5252; font-size:13px;">Error loading list: ${error.message}</span>`;
+        return;
+      }
+
+      if (!data || data.length === 0) {
+        listEl.innerHTML = '<span style="color:#999; font-size:13px;">Abhi koi movie publish nahi hui hai.</span>';
+        return;
+      }
+
+      listEl.innerHTML = data.map(m => `
+        <div class="movie-item">
+          <div class="movie-meta">
+            <strong>${m.title}</strong>
+            <span>${m.release_year || ''} • ${m.genre || ''} • OTT: ${m.ott_platform || 'TBA'}</span>
+          </div>
+          <button class="btn btn-small" onclick="deleteMovie(${m.id}, '${String(m.title).replace(/'/g, "\\'")}')">Delete</button>
+        </div>
+      `).join('');
+    }
+
+    async function deleteMovie(id, title) {
+      const statusEl = document.getElementById('deleteStatus');
+      if (!confirm(`Kya aap "${title}" ko delete karna chahte hain?`)) return;
+
+      const { error } = await db.from('movies').delete().eq('id', id);
+      if (error) {
+        statusEl.style.color = '#ff5252';
+        statusEl.textContent = 'Delete error: ' + error.message;
+      } else {
+        statusEl.style.color = '#4caf50';
+        statusEl.textContent = `"${title}" delete ho gayi!`;
+        loadMovies();
+      }
     }
 
     async function saveDeal() {
@@ -205,7 +338,9 @@
         affiliate_url: document.getElementById('dUrl').value.trim()
       };
       const { error } = await db.from('deals').insert([payload]);
-      document.getElementById('dealStatus').textContent = error ? 'Error: ' + error.message : 'Deal published successfully!';
+      const dealStatus = document.getElementById('dealStatus');
+      dealStatus.style.color = error ? '#ff5252' : '#4caf50';
+      dealStatus.textContent = error ? 'Error: ' + error.message : 'Deal published successfully!';
     }
 
     checkSession();
