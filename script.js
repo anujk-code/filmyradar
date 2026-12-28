@@ -8,6 +8,9 @@ let currentFilteredMovies = [];
 let currentPage = 1;
 const MOVIES_PER_PAGE = 15;
 
+let allDeals = [];
+const HOME_DEALS_LIMIT = 10;
+
 function setActiveNav(id) {
   document.querySelectorAll('.nav-links a').forEach(a => a.classList.remove('active'));
   const el = document.getElementById(id);
@@ -24,6 +27,7 @@ function showHome() {
   currentFilteredMovies = allMovies;
   currentPage = 1;
   renderMoviesPage();
+  renderDeals(allDeals.slice(0, HOME_DEALS_LIMIT));
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
@@ -33,6 +37,7 @@ function showDealsOnly() {
   document.getElementById('searchSection').classList.add('hidden');
   document.getElementById('dealsWrapper').classList.remove('hidden');
   document.getElementById('deals-section').style.marginTop = '10px';
+  renderDeals(allDeals);
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
@@ -83,7 +88,6 @@ function renderMoviesPage() {
     </a>
   `).join('');
 
-  // Pagination buttons (sirf tab dikhenge jab 15 se zyada movies hon)
   if (totalPages <= 1) {
     paginationEl.innerHTML = '';
     return;
@@ -182,13 +186,18 @@ async function loadDeals() {
     .select('*')
     .order('created_at', { ascending: false });
 
+  allDeals = data || [];
+  renderDeals(allDeals.slice(0, HOME_DEALS_LIMIT));
+}
+
+function renderDeals(deals) {
   const grid = document.getElementById('dealsGrid');
-  if (!data || !data.length) {
+  if (!deals || !deals.length) {
     grid.innerHTML = `<p style="color:#888;">Jald hi best Amazon & Flipkart deals yahan aayenge!</p>`;
     return;
   }
 
-  grid.innerHTML = data.map(d => `
+  grid.innerHTML = deals.map(d => `
     <div class="deal-card">
       <div>
         <img src="${d.image_url || 'https://via.placeholder.com/200x120?text=Deal'}" alt="${d.title}" loading="lazy" />
@@ -208,4 +217,6 @@ document.getElementById('navSearchInput').addEventListener('keyup', (e) => {
 
 loadMovies();
 loadDeals();
+
+
 
