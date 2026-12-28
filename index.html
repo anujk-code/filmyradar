@@ -6,18 +6,42 @@
   <title>Filmy Radar — Official Movie Reviews, OTT Release Dates & Deals</title>
   <link rel="stylesheet" href="style.css" />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    .pagination {
+      display: flex;
+      gap: 8px;
+      justify-content: center;
+      align-items: center;
+      margin-top: 24px;
+      flex-wrap: wrap;
+    }
+    .page-btn {
+      background: #18181c;
+      color: #fff;
+      border: 1px solid #2e2e36;
+      padding: 8px 14px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 13px;
+    }
+    .page-btn:hover { border-color: #f5c518; color: #f5c518; }
+    .page-btn.active { background: #e50914; border-color: #e50914; color: #fff; }
+    .page-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+    .hidden { display: none !important; }
+  </style>
 </head>
 <body>
   <!-- Top Navbar -->
   <header class="navbar">
     <div class="nav-container">
-      <a href="index.html" class="logo">FILMY <span>RADAR</span></a>
+      <a href="#" class="logo" onclick="showHome(); return false;">FILMY <span>RADAR</span></a>
       <nav class="nav-links">
-        <a href="index.html" class="active">Home</a>
-        <a href="#" onclick="filterCategory('Bollywood'); return false;">Bollywood</a>
-        <a href="#" onclick="filterCategory('Hindi Dubbed'); return false;">Hindi Dubbed</a>
-        <a href="#" onclick="filterCategory('Web Series'); return false;">Web Series</a>
-        <a href="#deals-section">Deals & Gear</a>
+        <a href="#" id="navHome" class="active" onclick="showHome(); return false;">Home</a>
+        <a href="#" id="navBollywood" onclick="filterCategory('Bollywood'); return false;">Bollywood</a>
+        <a href="#" id="navHindi" onclick="filterCategory('Hindi Dubbed'); return false;">Hindi Dubbed</a>
+        <a href="#" id="navSeries" onclick="filterCategory('Web Series'); return false;">Web Series</a>
+        <a href="#" id="navDeals" onclick="showDealsOnly(); return false;">Deals & Gear</a>
       </nav>
       <div class="nav-search">
         <input type="text" id="navSearchInput" placeholder="Search movie..." />
@@ -33,28 +57,34 @@
         Official Movie Reviews, OTT Release Dates & Best Deals.
       </div>
 
-      <div class="big-search-bar">
+      <div class="big-search-bar" id="searchSection">
         <input type="text" id="mainSearchInput" placeholder="Search Movie or Web Series..." />
         <button onclick="applySearch()">Search</button>
       </div>
 
-      <div class="section-header">
-        <h2 id="gridHeading">| Featured Titles</h2>
-      </div>
-      <div id="moviesGrid" class="movies-grid">
-        <p class="loading-text">Loading movies...</p>
+      <!-- Movies Section -->
+      <div id="moviesSection">
+        <div class="section-header">
+          <h2 id="gridHeading">| Featured Titles</h2>
+        </div>
+        <div id="moviesGrid" class="movies-grid">
+          <p class="loading-text">Loading movies...</p>
+        </div>
+        <div id="pagination" class="pagination"></div>
       </div>
 
-      <!-- Deals & Gear Section (Amazon / Flipkart Affiliate) -->
-      <div class="section-header" id="deals-section" style="margin-top: 40px;">
-        <h2>| Deals & Gear (Amazon & Flipkart)</h2>
+      <!-- Deals & Gear Section -->
+      <div id="dealsWrapper">
+        <div class="section-header" id="deals-section" style="margin-top: 40px;">
+          <h2>| Deals & Gear (Amazon, Flipkart, Myntra & More)</h2>
+        </div>
+        <div id="dealsGrid" class="deals-grid">
+          <p class="loading-text">Loading deals...</p>
+        </div>
+        <p class="affiliate-note">
+          *Disclosure: Some links above are affiliate links. We may earn a small commission at no extra cost to you.
+        </p>
       </div>
-      <div id="dealsGrid" class="deals-grid">
-        <p class="loading-text">Loading deals...</p>
-      </div>
-      <p class="affiliate-note">
-        *Disclosure: Some links above are affiliate links. We may earn a small commission at no extra cost to you.
-      </p>
     </section>
 
     <!-- Right Sidebar -->
@@ -83,3 +113,4 @@
   <script src="script.js"></script>
 </body>
 </html>
+
